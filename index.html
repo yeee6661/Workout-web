@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Timetable</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #16213e;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background particles */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(201, 168, 124, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(201, 168, 124, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(232, 213, 183, 0.06) 0%, transparent 50%);
+            animation: particleMove 15s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        .container {
+            background: linear-gradient(135deg, rgba(42, 42, 62, 0.95) 0%, rgba(31, 41, 55, 0.95) 100%);
+            border-radius: 25px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(201, 168, 124, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            padding: 35px 25px;
+            max-width: 420px;
+            width: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            animation: containerFadeIn 0.8s ease-out;
+        }
+
+        @keyframes containerFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Decorative corner elements */
+        .container::before,
+        .container::after {
+            content: '';
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(201, 168, 124, 0.2);
+            pointer-events: none;
+        }
+
+        .container::before {
+            top: -1px;
+            left: -1px;
+            border-right: none;
+            border-bottom: none;
+            border-radius: 25px 0 0 0;
+        }
+
+        .container::after {
+            bottom: -1px;
+            right: -1px;
+            border-left: none;
+            border-top: none;
+            border-radius: 0 0 25px 0;
+        }
+
+        .greeting {
+            font-size: 32px;
+            font-weight: 300;
+            background: linear-gradient(135deg, #e8d5b7 0%, #c9a87c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            animation: greetingSlide 1s ease-out;
+            position: relative;
+        }
+
+        .greeting::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: linear-gradient(90deg, #c9a87c, transparent);
+            border-radius: 2px;
+            animation: underlineExpand 1.2s ease-out;
+        }
+
+        @keyframes greetingSlide {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes underlineExpand {
+            from {
+                width: 0;
+            }
+            to {
+                width: 50px;
+            }
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .day-link {
+            display: block;
+            background: linear-gradient(135deg, rgba(61, 61, 92, 0.8) 0%, rgba(45, 55, 72, 0.8) 100%);
+            padding: 18px;
+            border-radius: 15px;
+            font-size: 17px;
+            font-weight: 500;
+            color: #c9a87c;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            text-decoration: none;
+            text-align: center;
+            border: 1px solid rgba(201, 168, 124, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: dayButtonsSlide 0.6s ease-out backwards;
+        }
+
+        .day-link:nth-child(1) { animation-delay: 0.1s; }
+        .day-link:nth-child(2) { animation-delay: 0.15s; }
+        .day-link:nth-child(3) { animation-delay: 0.2s; }
+        .day-link:nth-child(4) { animation-delay: 0.25s; }
+        .day-link:nth-child(5) { animation-delay: 0.3s; }
+        .day-link:nth-child(6) { animation-delay: 0.35s; }
+
+        @keyframes dayButtonsSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Shimmer effect on day links */
+        .day-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(232, 213, 183, 0.15),
+                transparent
+            );
+            transition: left 0.6s ease;
+        }
+
+        .day-link:active::before {
+            left: 100%;
+        }
+
+        /* Ripple effect */
+        .day-link::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(201, 168, 124, 0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .day-link:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .day-link:active {
+            transform: scale(0.95);
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .timetable-section {
+            background: linear-gradient(135deg, rgba(61, 61, 92, 0.8) 0%, rgba(45, 55, 72, 0.8) 100%);
+            border-radius: 18px;
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(201, 168, 124, 0.15);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: timetableSlide 0.8s ease-out 0.4s backwards;
+        }
+
+        @keyframes timetableSlide {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Animated border glow */
+        .timetable-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            padding: 1px;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(201, 168, 124, 0.3),
+                transparent
+            );
+            -webkit-mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: borderRotate 3s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .timetable-section:active::before {
+            opacity: 1;
+        }
+
+        @keyframes borderRotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .timetable-section:active {
+            transform: scale(0.97);
+            box-shadow: 
+                0 2px 10px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .timetable-text {
+            font-size: 26px;
+            font-weight: 500;
+            background: linear-gradient(135deg, #e8d5b7 0%, #c9a87c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Floating dots decoration */
+        .floating-dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            overflow: hidden;
+            border-radius: 25px;
+        }
+
+        .dot {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(201, 168, 124, 0.3);
+            border-radius: 50%;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .dot:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .dot:nth-child(2) {
+            top: 60%;
+            left: 85%;
+            animation-delay: 1s;
+        }
+
+        .dot:nth-child(3) {
+            top: 80%;
+            left: 30%;
+            animation-delay: 2s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.5);
+                opacity: 0.6;
+            }
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 30px 20px;
+            }
+
+            .greeting {
+                font-size: 28px;
+                margin-bottom: 25px;
+            }
+
+            .days-grid {
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .day-link {
+                padding: 16px;
+                font-size: 16px;
+            }
+
+            .timetable-section {
+                padding: 45px 15px;
+            }
+
+            .timetable-text {
+                font-size: 24px;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .greeting {
+                font-size: 26px;
+            }
+
+            .day-link {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .timetable-text {
+                font-size: 22px;
+            }
+        }
+
+        /* Touch feedback enhancement for mobile */
+        @media (hover: none) and (pointer: coarse) {
+            .day-link,
+            .timetable-section {
+                -webkit-tap-highlight-color: rgba(201, 168, 124, 0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="floating-dots">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+
+        <h1 class="greeting">Hello There,</h1>
+        
+        <div class="days-grid">
+            <a href="monday.html" class="day-link">Monday</a>
+            <a href="tuesday.html" class="day-link">Tuesday</a>
+            <a href="wednesday.html" class="day-link">Wednesday</a>
+            <a href="thursday.html" class="day-link">Thursday</a>
+            <a href="friday.html" class="day-link">Friday</a>
+            <a href="saturday.html" class="day-link">Saturday</a>
+        </div>
+        
+        <div class="timetable-section" onclick="window.location.href='timetable.html'">
+            <p class="timetable-text">Timetable</p>
+        </div>
+    </div>
+</body>
+</html>
